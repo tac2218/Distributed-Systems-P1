@@ -6,7 +6,7 @@ public class Message {
     private int ballotId;
     private String consensusValue;
 
-    public enum MessageType {dummy, value, acknowledge, prepare, accept, learn};
+    public enum MessageType {value, acknowledge, prepare, accept, learn};
 
     Message(int from, int to, MessageType messageType) {
         this.from = from;
