@@ -10,8 +10,9 @@ public class    Main {
 
         int noOfAcceptors = 3;
         int noOfProposers = 3;
+        // int noOf Proposers = 1; // used for Appendix A, single proposer test
         int noOfLearners = 2;
-        int maxProcessSteps = 100;
+        int maxProcessSteps = 200;
 
         List<Acceptor> acceptors = new ArrayList<>();
         for (int i = 0; i < noOfAcceptors; i++) {
@@ -22,7 +23,8 @@ public class    Main {
 
         List<Proposer> proposers = new ArrayList<>();
         for (int i = 0; i < noOfProposers; i++) {
-            proposers.add(new Proposer(scramble(acceptors), proposals[i], 1000 + i));
+            // proposers.add(new Proposer(scramble(acceptors), proposals[i], 1000 + (i * 100))); // used for Appendix C, used to show adoption of previously accepted value.
+            proposers.add(new Proposer(scramble(acceptors), proposals[i], 1000 + i)); 
         }
 
         List<Learner> learners = new ArrayList<>();
