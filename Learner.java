@@ -1,13 +1,25 @@
 
 import java.util.List;
 
+/**
+ * Learner implements the learner role in Paxos.
+ *
+ * It periodically polls acceptors for their accepted values.
+ * Once a majority of acceptors report the same value,
+ * consensus is declared.
+ *
+ * Learner does not participate in the prepare/accept phases.
+ */
+
 public class Learner extends PaxosProcess {
 
     private final List<Acceptor> acceptors;
 
     private final int majority;
+    // Index of the next acceptor to poll
     private int pollIndex = 0;
 
+    // Map of acceptor ID to the ballot ID and value it has accepted, as reported to us in polling
     private java.util.Map<Integer, String> acceptedByAcceptor = new java.util.HashMap<>();
     private String learnedValue = null;
 
@@ -38,7 +50,7 @@ public class Learner extends PaxosProcess {
 
                     // Count identical values
                     java.util.Map<String, Integer> counts = new java.util.HashMap<>();
-
+                    
                     for (String enc : acceptedByAcceptor.values()) {
                         int idx = enc.indexOf(':');
                         if (idx < 0) continue;
@@ -46,7 +58,7 @@ public class Learner extends PaxosProcess {
 
                         counts.put(val, counts.getOrDefault(val, 0) + 1);
                     }
-
+                    // Check if any value has been accepted by a majority of acceptors
                     for (java.util.Map.Entry<String, Integer> e : counts.entrySet()) {
                         if (e.getValue() >= majority) {
                             learnedValue = e.getKey();

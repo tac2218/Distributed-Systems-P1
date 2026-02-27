@@ -1,6 +1,21 @@
 
 import java.util.List;
 
+/**
+ * Proposer implements the proposer role in the Paxos protocol.
+ *
+ * It executes two main phases:
+ *   Phase 1 (Prepare): Broadcasts a prepare message with its ballot ID and
+ *   collects promise acknowledgements from acceptors.
+ *
+ *   Phase 2 (Accept): Once a quorum is reached, proposes a value and waits
+ *   for a majority of accept acknowledgements.
+ *
+ * If any acceptor reports a previously accepted value during prepare,
+ * the proposer adopts the value with the highest accepted ballot number,
+ * ensuring Paxos safety.
+ */
+
 public class Proposer extends PaxosProcess {
 
     private String proposal;
@@ -12,11 +27,16 @@ public class Proposer extends PaxosProcess {
 
     private final int majority;
 
+    // Set of acceptors that have acknowledged our prepare request
     private java.util.Set<Integer> prepareAcks = new java.util.HashSet<>();
+    // Set of acceptors that have acknowledged our accept request
     private java.util.Set<Integer> acceptAcks = new java.util.HashSet<>();
 
+    // Highest previously accepted ballot ID observed during prepare phase
     private int highestAcceptedId = -1;
+    // Value corresponding to the highest previously accepted ballot ID
     private String highestAcceptedValue = null;
+    // The value we will propose in the accept phase; either our original proposal or a previously accepted value
     private String valueToPropose = null;
 
     Proposer(List<Acceptor> acceptors, String proposal, int ballotId) {
@@ -42,7 +62,7 @@ public class Proposer extends PaxosProcess {
                     // Only process prepare-phase acks for our ballot
                     if (phase == Phase.PREPARE && n == ballotId) {
                         if (prepareAcks.add(from)) {
-                            // If acceptor tells us it previously accepted something, track the highest
+                            // If acceptor tells us it previously accepted something, we must adopt the value with the highest acceptedId to preserve safety.
                             if (enc != null && !"REJECT".equals(enc)) {
                                 int idx = enc.indexOf(':');
                                 if (idx >= 0) {
@@ -57,8 +77,9 @@ public class Proposer extends PaxosProcess {
                                 }
                             }
                         }
-
+                        // Once we have received promises from all acceptors (a quorum), we may proceed to Phase 2 (Accept).
                         if (prepareAcks.size() == acceptors.size() && valueToPropose == null) {
+                            // If any acceptor has previously accepted a value, we must propose the value with the highest accepted ballot.
                             valueToPropose = (highestAcceptedId >= 0) ? highestAcceptedValue : proposal;
 
                             log("received all prepare acks; proposing value <" + valueToPropose + "> with ballot " + ballotId);

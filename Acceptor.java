@@ -1,11 +1,26 @@
 
+/**
+ * Acceptor implements the acceptor role in Paxos.
+ *
+ * It maintains:
+ *   - promisedId: highest ballot ID promised not to accept lower ballots.
+ *   - acceptedId: ballot ID of the last accepted proposal.
+ *   - acceptedValue: value of the last accepted proposal.
+ *
+ * It responds to:
+ *   - prepare: promises if ballot is higher than any previously promised.
+ *   - accept: accepts proposal if ballot is >= promisedId.
+ *   - learn: returns the last accepted value (if any).
+ */
+
 public class Acceptor extends PaxosProcess {
 
     public Acceptor() {
         this.processType = "Acceptor";
     }
-
+    // Highest ballot ID this acceptor has promised not to contradict.
     private int promisedId = -1;
+    // Ballot ID and value of the last accepted proposal
     private int acceptedId = -1;
     private String acceptedValue = null;
 
@@ -18,7 +33,8 @@ public class Acceptor extends PaxosProcess {
             switch (messageType) {
                 case prepare: {
                     int n = msg.getBallotId();
-
+                    
+                    // Acceptor will not accept proposals with ballot IDs lower than n.
                     if(n > promisedId) {
                         promisedId = n;
                         String prior = acceptedId + ":" + (acceptedValue == null ? "null" : acceptedValue);
@@ -35,6 +51,7 @@ public class Acceptor extends PaxosProcess {
                     int n = msg.getBallotId();
                     String v = msg.getConsensusValue();
                     
+                    // Acceptor will accept the proposal if its ballot ID is at least as high as any it has promised.
                     if (n >= promisedId) {
                         promisedId = n;
                         acceptedId = n;
