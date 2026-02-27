@@ -77,8 +77,8 @@ public class Proposer extends PaxosProcess {
                                 }
                             }
                         }
-                        // Once we have received promises from all acceptors (a quorum), we may proceed to Phase 2 (Accept).
-                        if (prepareAcks.size() == acceptors.size() && valueToPropose == null) {
+                        // Once we have received promises from a majority of acceptors (a quorum), we may proceed to Phase 2 (Accept).
+                        if (prepareAcks.size() >= majority && valueToPropose == null) {
                             // If any acceptor has previously accepted a value, we must propose the value with the highest accepted ballot.
                             valueToPropose = (highestAcceptedId >= 0) ? highestAcceptedValue : proposal;
 

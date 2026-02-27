@@ -12,6 +12,7 @@ public class    Main {
         int noOfProposers = 3;
         // int noOf Proposers = 1; // used for Appendix A, single proposer test
         int noOfLearners = 2;
+        //int maxProcessSteps = 400; // used for Appendix D, unreliable network test
         int maxProcessSteps = 200;
 
         List<Acceptor> acceptors = new ArrayList<>();

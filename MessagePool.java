@@ -10,12 +10,13 @@ public class MessagePool {
 
     public static void send(Message msg) {
         // Simulated network unreliability: randomly drop 5% of messages. Used for Appendix D, unreliable network test.
-        /* 
+        /*  
         if (Math.random() < 0.05) {
             System.out.println("MessagePool: DROPPED " + msg.getMessageType() + " from " + msg.getFrom() + " to " + msg.getTo());
             return; // message lost
         }
-    */
+            */
+    
         synchronized (messages){
             messages.add(msg);
         }
